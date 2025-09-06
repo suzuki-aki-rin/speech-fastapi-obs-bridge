@@ -1,6 +1,4 @@
 from app.config.app_config import app_config
-from sandbox import app
-
 
 LOGGING_CONFIG = {
     "version": 1,
