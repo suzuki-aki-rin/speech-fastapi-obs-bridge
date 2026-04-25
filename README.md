@@ -10,8 +10,8 @@ Sends speech-recognition text to OBS browser source by using FastAPI.
 
 Confirmed in the following environment.
 
-- Ubuntu 25.04
-- Python 3.13
+- Ubuntu 26.04
+- Python 3.14
 
 ## Depenedency
 
@@ -38,14 +38,14 @@ Confirmed in the following environment.
     }
     ```
 
-2. Get the script ID and set the ID for this app
+1. Get the script ID and set the ID for this app
 
 ```bash
 makedir -p ./secrets
 echo "script ID" > ./secrets/gas_id
 ```
 
-3. Enable translator feature
+1. Enable translator feature
 
 ```toml ./app/config/app_config.toml
 #  SECTION:============================================================= 
@@ -78,7 +78,7 @@ enable = true # → false
 enable = true # → false
 ```
 
-2. Install pypi packages via requirements.txt.
+1. Install pypi packages via requirements.txt.
 
 ```bash
 python -m venv venv
@@ -87,15 +87,18 @@ pip install -r requirements.txt
 
 ```
 
-3. python run.py
+1. python run.py
 
 ```bash
 python run.py
+# Or use Python binary renamed.
+# this binary name is used for OBS sound captrue app name.
+voicevox_subtitle run.py
 ```
 
-4. Open <http://localhost:8000/obs-speech-overlay> (if not configured) with your web browser or OBS browser source.
-5. Open <http://localhost:8000/speech-recognition> with Google Chrome.
-6. Speak something to microphone.
+1. Open <http://localhost:8000/obs-speech-overlay> (if not configured) with your web browser or OBS browser source.
+2. Open <http://localhost:8000/speech-recognition> with Google Chrome.
+3. Speak something to microphone.
 
 ## Configure output appearance
 
