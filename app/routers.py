@@ -13,6 +13,7 @@ Usage example:
 """
 
 from pathlib import Path
+import re
 
 from fastapi import APIRouter, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse
@@ -106,7 +107,9 @@ htmls = app_config.htmls
 @routers.get(endpoints.speech_recognition, response_class=HTMLResponse)
 async def speech_recognition(request: Request):
     return templates.TemplateResponse(
-        f"{htmls.speech_recognition}", {"request": request}
+        request=request,
+        name=f"{htmls.speech_recognition}",
+        context={"request": request},
     )
 
 
@@ -114,7 +117,9 @@ async def speech_recognition(request: Request):
 @routers.get(endpoints.obs_speech_overlay, response_class=HTMLResponse)
 async def root(request: Request):
     return templates.TemplateResponse(
-        f"{htmls.obs_speech_overlay}", {"request": request}
+        request=request,
+        name=f"{htmls.obs_speech_overlay}",
+        context={"request": request},
     )
 
 
