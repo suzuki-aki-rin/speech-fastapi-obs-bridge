@@ -17,6 +17,8 @@ import httpx
 import logging
 import asyncio
 
+from app.api.plamo_translator import translate as plamo_translator
+
 #  SECTION:=============================================================
 #            Logger
 #  =====================================================================
@@ -80,25 +82,47 @@ class Translator:
         """
         # API: gas, google application script returns a text that is translated.
         # The parameters: original text, source lang, target lang.
-        if self.api_type == "gas":
-            params = {
-                "text": text,
-                "source": self.source_lang.lower(),
-                "target": self.target_lang.lower(),
-            }
-            try:
-                async with httpx.AsyncClient(follow_redirects=True) as client:
-                    response = await client.get(self.api_url, params=params)
-                    response.raise_for_status()
-                    return response.text
-            except httpx.HTTPError as e:
-                logger.error(f"HTTP request failed: {e}")
-                return None
-            except Exception as e:
-                logger.error(f"API request failed: {e}")
-                return None
-        else:
-            raise ValueError("Unsupported API type")
+        match self.api_type:
+            case "gas":
+                params = {
+                    "text": text,
+                    "source": self.source_lang.lower(),
+                    "target": self.target_lang.lower(),
+                }
+                try:
+                    async with httpx.AsyncClient(follow_redirects=True) as client:
+                        response = await client.get(self.api_url, params=params)
+                        response.raise_for_status()
+                        return response.text
+                except httpx.HTTPError as e:
+                    logger.error(f"HTTP request failed: {e}")
+                    return None
+                except Exception as e:
+                    logger.error(f"API request failed: {e}")
+                    return None
+            case "plamo":
+                # Changes self.source_lang : ja or en into Japanese or English
+                def format_country_code(code: str) -> str:
+                    match code:
+                        case "ja":
+                            return "Japanese"
+                        case "en":
+                            return "English"
+                        case _:
+                            return ""
+
+                source_lang = format_country_code(self.source_lang)
+                target_lang = format_country_code(self.target_lang)
+
+                if source_lang and target_lang:
+                    result: list[str] = await plamo_translator(
+                        [text], self.api_url, source=source_lang, target=target_lang
+                    )
+                    return result[0]
+                else:
+                    raise ValueError("Unsupported Language")
+            case _:
+                raise ValueError("Unsupported API type")
 
     def to_json(self, original_text: str, translated_text: str | None) -> str:
         """
@@ -155,19 +179,21 @@ async def main():
 
     trans = app_config.translation
     translator = Translator(
-        source_lang="en",
-        target_lang="ja",
+        source_lang="ja",
+        target_lang="en",
         api_type=trans.api_type,
         api_url=trans.api_url,
     )
 
     # Get result as dictionary
-    result_dict = await translator.translate_as_dict("Hello, world!")
+    # result_dict = await translator.translate_as_dict("Hello, how are you today?")
+    result_dict = await translator.translate_as_dict("なぜですか")
     print("Dict result:", result_dict)
 
-    # Get result as JSON string
-    result_json = await translator.translate_as_json("Hello, world!")
-    print("JSON result:", result_json)
+    # # Get result as JSON string
+    # result_json = await translator.translate_as_json("Hello, how are you today?")
+    # print("JSON result:", result_json)
+    #
 
 
 if __name__ == "__main__":

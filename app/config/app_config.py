@@ -105,15 +105,18 @@ class AppConfig(BaseSettings):
 
     @model_validator(mode="after")
     def substitute_placeholders(self):
-        if self.translation.api_type == "gas":
-            """Replace placeholders like {gas_id} in URLs using values from 'secret'."""
-            # Example: replace {gas_id} in gas_base_url
-            self.translation.api_url = self.translation.api_base_url.format(
-                gas_id=self.gas_id
-            )
-        else:
-            # Raise error becasue there is no cofig except for "gas"
-            raise ValueError("Unsupported API type")
+        match self.translation.api_type:
+            case "gas":
+                """Replace placeholders like {gas_id} in URLs using values from 'secret'."""
+                # Example: replace {gas_id} in gas_base_url
+                self.translation.api_url = self.translation.api_base_url.format(
+                    gas_id=self.gas_id
+                )
+            case "plamo":
+                pass
+            case _:
+                # Raise error becasue there is no cofig except for "gas"
+                raise ValueError("Unsupported API type")
         return self
 
 

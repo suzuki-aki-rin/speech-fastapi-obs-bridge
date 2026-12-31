@@ -46,11 +46,13 @@ enable = true
 source_language = "ja"
 target_language = "en"
 # Translation API
-api_type = "gas"
+# api_type = "gas"
+api_type = "plamo"
 # gas base url pattern. Write gas_id in secrets/ like filename:gas_id content:gas id
 api_base_url = "https://script.google.com/macros/s/{gas_id}/exec"
 # Empty is OK. gas api url is generated from api_base_url + gas_id(which is in secrets/. If nothing. Write it.)
-api_url = ""
+# for plamo translator MCP server
+api_url = "http://127.0.0.1:30000/mcp"
 
 # Voicevox
 [voicevox]

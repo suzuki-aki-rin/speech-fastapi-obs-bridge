@@ -23,22 +23,27 @@ Confirmed in the following environment.
     See  <https://github.com/VOICEVOX/voicevox_engine#docker-%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8>
 
     1. Translator
-    There is only a configureation for LanguageApp.translate in Goolgle Apps Script.
-    Show procedure for the translator
-    1. Make Google Apps Script project and the following script.
 
-    ```javascript
-    function doGet(e) {
-    const params = e.parameter
-    const translatedText = LanguageApp.translate(params.text, params.source, params.target);
-    const output = ContentService.createTextOutput();
-    output.setMimeType(ContentService.MimeType.TEXT);
-    output.setContent(translatedText);
-    return output;
-    }
-    ```
+        1. GAS
+          There is only a configureation for LanguageApp.translate in Goolgle Apps Script.
+          Show procedure for the translator
+            1. Make Google Apps Script project and the following script.
+            1. Get the script ID and set the ID for this app
 
-1. Get the script ID and set the ID for this app
+        1. plamo translator
+        Use the server feature of plamo-translator-cli from PyPi.
+
+          ```javascript
+          // gas 
+          function doGet(e) {
+          const params = e.parameter
+          const translatedText = LanguageApp.translate(params.text, params.source, params.target);
+          const output = ContentService.createTextOutput();
+          output.setMimeType(ContentService.MimeType.TEXT);
+          output.setContent(translatedText);
+          return output;
+          }
+          ```
 
 ```bash
 makedir -p ./secrets
